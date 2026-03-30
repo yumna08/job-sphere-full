@@ -1,13 +1,13 @@
 import React from 'react';
 import { X, Bookmark } from 'lucide-react';
 import useJobStore from '../store/useJobStore';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion as Motion, AnimatePresence } from 'framer-motion';
 
 const SavedJobsSidebar = () => {
   const { savedJobs, toggleSaveJob } = useJobStore();
 
   return (
-    <div className="bg-white p-8 rounded-[32px] border border-slate-100 shadow-sm h-fit sticky top-24">
+    <div className="bg-white p-8 rounded-[32px] border border-slate-100 shadow-sm h-fit lg:sticky lg:top-24">
       <div className="flex items-center justify-between mb-8">
         <h4 className="text-2xl font-extrabold text-slate-800 font-inter">Saved Jobs</h4>
       </div>
@@ -23,7 +23,7 @@ const SavedJobsSidebar = () => {
         <div className="space-y-6">
           <AnimatePresence>
             {savedJobs.map(job => (
-              <motion.div 
+              <Motion.div 
                 key={job.id}
                 layout
                 initial={{ opacity: 0, x: 20 }}
@@ -45,7 +45,7 @@ const SavedJobsSidebar = () => {
                 >
                   <X className="w-4 h-4" />
                 </button>
-              </motion.div>
+              </Motion.div>
             ))}
           </AnimatePresence>
         </div>

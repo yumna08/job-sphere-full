@@ -1,8 +1,9 @@
 import React from "react";
-import { Search, MapPin, Bell } from "lucide-react";
+import { Search, MapPin } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import logo from "../assets/logo.svg";
 import home from "../assets/home.svg";
+import useJobStore from "../store/useJobStore";
 
 
 const Navbar = () => {
@@ -13,7 +14,7 @@ const Navbar = () => {
   if (isAuthPage) return null;
 
   return (
-    <nav className="sticky top-0 z-50 px-12 py-5 flex items-center justify-between bg-white border-b border-slate-100">
+    <nav className="sticky top-0 z-50 flex items-center justify-between gap-4 border-b border-slate-100 bg-white px-4 py-4 sm:px-8 lg:px-12">
       <Link to="/" className="flex items-center">
         <img src={logo} alt="JobSphere" className="h-12 w-auto" />
       </Link>
@@ -39,18 +40,18 @@ const Navbar = () => {
         </Link>
       </div>
 
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-2 sm:gap-4">
         <Link
           to="/login"
-          className="px-8 py-3 bg-[#0034D1] text-white rounded-xl text-sm font-bold shadow-lg shadow-blue-200 hover:bg-blue-700 transition-all font-inter uppercase tracking-wide"
+          className="px-3 py-2.5 text-xs font-bold uppercase tracking-wide text-white transition-all shadow-lg shadow-blue-200 hover:bg-blue-700 sm:px-6 sm:py-3 sm:text-sm bg-[#0034D1] rounded-xl font-inter"
         >
           Login
         </Link>
         <Link
           to="/signup"
-          className="px-8 py-3 border-2 border-slate-200 text-slate-800 rounded-xl text-sm font-bold hover:bg-slate-50 transition-all font-inter uppercase tracking-wide"
+          className="px-3 py-2.5 text-xs font-bold uppercase tracking-wide text-slate-800 transition-all hover:bg-slate-50 sm:px-6 sm:py-3 sm:text-sm border-2 border-slate-200 rounded-xl font-inter"
         >
-          Sign In
+          Sign Up
         </Link>
       </div>
     </nav>
@@ -59,19 +60,17 @@ const Navbar = () => {
 
 const Hero = () => {
   const location = useLocation();
+  const { filters, setFilter } = useJobStore();
   if (location.pathname !== "/") return null;
 
   return (
-    <section className="relative bg-[#0034D1] min-h-[500px] flex items-center px-12 lg:px-24 overflow-hidden py-20">
+    <section className="relative flex min-h-[420px] items-center overflow-hidden bg-[#0034D1] px-4 py-16 sm:min-h-[500px] sm:px-12 sm:py-20 lg:px-24">
 
       <div className="absolute right-0 top-0 h-full w-1/2 bg-white/5 skew-x-[-15deg] origin-top translate-x-20" />
-      <img src={home} alt="" className="absolute top-0 right-0"
-        style={{
-          width: "600px",
-          height: "500px",
-          objectFit: "cover",
-          objectPosition: "left",
-        }}
+      <img
+        src={home}
+        alt=""
+        className="absolute top-0 right-0 w-full max-w-[600px] h-auto object-cover object-left-top"
       />
 
 
@@ -79,10 +78,10 @@ const Hero = () => {
 
       <div className="max-w-7xl mx-auto w-full grid lg:grid-cols-2 items-center gap-12 relative z-10">
         <div>
-          <h1 className="text-5xl lg:text-7xl font-extrabold text-white mb-6 leading-tight font-inter">
+          <h1 className="mb-6 text-4xl font-extrabold leading-tight text-white font-inter sm:text-5xl lg:text-7xl">
             Find Your Dream <br /> Job with <span className="text-white">Ease</span>
           </h1>
-          <p className="text-blue-100 text-lg lg:text-xl mb-12 max-w-lg font-medium opacity-90">
+          <p className="mb-12 max-w-lg text-base font-medium text-blue-100 opacity-90 sm:text-lg lg:text-xl">
             Search, Apply, and Track Job Applications <br /> All in One Place
           </p>
 
@@ -92,6 +91,8 @@ const Hero = () => {
               <input
                 type="text"
                 placeholder="Job title, Keywords, or Company name"
+                value={filters.keyword}
+                onChange={(e) => setFilter("keyword", e.target.value)}
                 className="w-full outline-none text-slate-800 placeholder:text-slate-400 font-bold text-sm"
               />
             </div>
@@ -101,10 +102,21 @@ const Hero = () => {
               <input
                 type="text"
                 placeholder="Location"
+                value={filters.location}
+                onChange={(e) => setFilter("location", e.target.value)}
                 className="w-full outline-none text-slate-800 placeholder:text-slate-400 font-bold text-sm"
               />
             </div>
-            <button className="bg-[#0034D1] hover:bg-blue-800 text-white px-12 py-4 rounded-xl font-extrabold transition-all shadow-lg active:scale-95 uppercase text-xs tracking-wider">
+            <button
+              type="button"
+              onClick={() =>
+                document.getElementById("job-list")?.scrollIntoView({
+                  behavior: "smooth",
+                  block: "start",
+                })
+              }
+              className="bg-[#0034D1] hover:bg-blue-800 text-white px-10 sm:px-12 py-4 rounded-xl font-extrabold transition-all shadow-lg active:scale-95 uppercase text-xs tracking-wider"
+            >
               Search
             </button>
           </div>

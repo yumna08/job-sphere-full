@@ -1,21 +1,25 @@
 import React from 'react';
 import { Bookmark, MapPin, Clock, DollarSign, Share2, Search, Calendar, Briefcase, Target, RotateCcw } from 'lucide-react';
 import useJobStore from '../store/useJobStore';
-import { motion } from 'framer-motion';
+import { motion as Motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 
 const JobCard = ({ job }) => {
   const { savedJobs, toggleSaveJob } = useJobStore();
   const isSaved = savedJobs.some(j => j.id === job.id);
+  const descText = String(
+    job.description ||
+      `We are looking for a passionate ${job.title} to join our team. You will work closely with designers and engineers to build innovative products used by millions of people.`
+  ).replace(/\s+/g, ' ').trim();
 
   return (
-    <motion.div
+    <Motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       whileHover={{ y: -4 }}
-      className="bg-white p-8 rounded-[32px] border border-slate-100 shadow-sm hover:shadow-xl transition-all relative group"
+      className="relative group rounded-[32px] border border-slate-100 bg-white p-6 shadow-sm transition-all hover:shadow-xl sm:p-8"
     >
-      <div className="flex justify-between items-start mb-6">
+      <div className="mb-6 flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex gap-4">
           <div className="w-16 h-16 rounded-2xl bg-slate-50 flex items-center justify-center p-3 border border-slate-100 shadow-sm">
             <img src={job.logo} alt={job.company} className="max-w-full max-h-full object-contain" />
@@ -23,14 +27,14 @@ const JobCard = ({ job }) => {
           <div>
             <h3 className="text-xl font-extrabold text-slate-800 transition-colors group-hover:text-[#0034D1]">{job.title}</h3>
             <p className="text-slate-500 font-bold text-sm mb-2">{job.company}</p>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <span className="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest bg-slate-50 px-2 py-1 rounded-md">{job.location}</span>
               <span className="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest bg-slate-50 px-2 py-1 rounded-md">{job.type}</span>
               <span className="text-[10px] font-extrabold text-[#0034D1] uppercase tracking-widest bg-blue-50 px-2 py-1 rounded-md font-inter">{job.salary}</span>
             </div>
           </div>
         </div>
-        <div className="flex gap-2">
+        <div className="flex gap-2 self-start sm:self-auto">
           <button
             onClick={(e) => {
               e.preventDefault();
@@ -47,20 +51,21 @@ const JobCard = ({ job }) => {
       </div>
 
       <p className="text-slate-500 text-sm font-medium leading-relaxed mb-6 line-clamp-2">
-        We are seeking a highly skilled and creative {job.title} to join our dynamic team. You will play a crucial role in designing intuitive and engaging user interfaces...
+        {descText}
       </p>
 
       <Link to={`/job/${job.id}`} className="inline-flex items-center text-sm font-extrabold text-[#0034D1] hover:underline uppercase tracking-wider">
         View details
       </Link>
-    </motion.div>
+    </Motion.div>
   );
 };
 
 const JobFilters = () => {
-  const { filters, setFilter } = useJobStore();
+  const { filters, setFilter, resetFilters } = useJobStore();
 
-  const categories = ['Full-time', 'Part-time', 'Contract', 'Volunteer', 'Internship', 'Remote', 'Hybrid', 'On-Site'];
+  const categoryOptions = ['All', 'Design', 'Development', 'Management'];
+  const typeOptions = ['All', 'Full-time', 'Part-time', 'Contract', 'Volunteer', 'Internship', 'Remote', 'Hybrid', 'On-Site'];
 
   return (
     <div className="space-y-10 p-2">
@@ -84,9 +89,9 @@ const JobFilters = () => {
 
 
         <div>
-          <label className="block text-xs font-extrabold text-slate-400 uppercase tracking-widest mb-4">Job Type</label>
+          <label className="block text-xs font-extrabold text-slate-400 uppercase tracking-widest mb-4">Category</label>
           <div className="space-y-3">
-            {categories.map(cat => (
+            {categoryOptions.map((cat) => (
               <label key={cat} className="flex items-center gap-3 cursor-pointer group">
                 <div className="relative flex items-center">
                   <input
@@ -96,9 +101,40 @@ const JobFilters = () => {
                     onChange={() => setFilter('category', cat)}
                     className="w-5 h-5 appearance-none border-2 border-slate-200 rounded-md checked:bg-[#0034D1] checked:border-[#0034D1] transition-all cursor-pointer"
                   />
-                  {filters.category === cat && <div className="absolute inset-0 flex items-center justify-center text-white text-[10px] font-bold">✓</div>}
+                  {filters.category === cat && (
+                    <div className="absolute inset-0 flex items-center justify-center text-white text-[10px] font-bold">
+                      ✓
+                    </div>
+                  )}
                 </div>
                 <span className={`text-sm font-bold ${filters.category === cat ? 'text-slate-800' : 'text-slate-500 group-hover:text-slate-800'}`}>
+                  {cat}
+                </span>
+              </label>
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <label className="block text-xs font-extrabold text-slate-400 uppercase tracking-widest mb-4">Job Type</label>
+          <div className="space-y-3">
+            {typeOptions.map((cat) => (
+              <label key={cat} className="flex items-center gap-3 cursor-pointer group">
+                <div className="relative flex items-center">
+                  <input
+                    type="radio"
+                    name="type"
+                    checked={filters.type === cat}
+                    onChange={() => setFilter('type', cat)}
+                    className="w-5 h-5 appearance-none border-2 border-slate-200 rounded-md checked:bg-[#0034D1] checked:border-[#0034D1] transition-all cursor-pointer"
+                  />
+                  {filters.type === cat && (
+                    <div className="absolute inset-0 flex items-center justify-center text-white text-[10px] font-bold">
+                      ✓
+                    </div>
+                  )}
+                </div>
+                <span className={`text-sm font-bold ${filters.type === cat ? 'text-slate-800' : 'text-slate-500 group-hover:text-slate-800'}`}>
                   {cat}
                 </span>
               </label>
@@ -114,6 +150,8 @@ const JobFilters = () => {
             <input
               type="text"
               placeholder="Enter your location"
+              value={filters.location}
+              onChange={(e) => setFilter('location', e.target.value)}
               className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-100 rounded-xl outline-none font-bold text-slate-800 text-sm placeholder:text-slate-300"
             />
           </div>
@@ -161,7 +199,11 @@ const JobFilters = () => {
           </select>
         </div>
 
-        <button className="w-full py-4 bg-[#0034D1] text-white rounded-xl font-extrabold text-xs uppercase tracking-[0.2em] shadow-lg shadow-blue-200 hover:bg-blue-800 transition-all flex items-center justify-center gap-3">
+        <button
+          type="button"
+          onClick={resetFilters}
+          className="w-full py-4 bg-[#0034D1] text-white rounded-xl font-extrabold text-xs uppercase tracking-[0.2em] shadow-lg shadow-blue-200 hover:bg-blue-800 transition-all flex items-center justify-center gap-3"
+        >
           <RotateCcw className="w-4 h-4" />
           Reset all filter
         </button>

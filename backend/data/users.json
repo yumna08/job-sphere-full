@@ -1,0 +1,32 @@
+[
+  {
+    "id": "0eda6d31-8f72-4b90-bc15-c77cfab505ec",
+    "firstName": "Test",
+    "lastName": "User",
+    "email": "test@example.com",
+    "salt": "f7c48938d2b6bd5e1a0d2fbe5686eb7c",
+    "passwordHash": "b2ae92ac289baf213d7cadaf0ebd7f0e73ed174795234556543283d51a5f82c179e976960e22069f4150a9c2422559b5a5fe14f04bda11e59cdbe93b94df7ebe",
+    "createdAt": "2026-03-30T12:11:41.301Z",
+    "updatedAt": "2026-03-30T12:11:41.301Z"
+  },
+  {
+    "id": "6a483488-a9ae-400b-bc2a-1dfb605d10dc",
+    "firstName": "siham",
+    "lastName": "yimam",
+    "email": "si@gmail.com",
+    "salt": "c0cbb65babc6220742f29f1df3f90fc7",
+    "passwordHash": "af216671b432a52e7bd88d5eb40a3d9864e218e9987f81f2a43edfd8e5b5bb98bf83b16cdd092816a78254901a20a4f1742f9453e38b5e91d1f20b12a76d1c45",
+    "createdAt": "2026-03-30T12:13:56.780Z",
+    "updatedAt": "2026-03-30T12:13:56.780Z"
+  },
+  {
+    "id": "6064fcf0-de9f-4596-8be0-9549b7bdc1bc",
+    "firstName": "Alias",
+    "lastName": "User",
+    "email": "alias@example.com",
+    "salt": "f1100ac2aafd8d31fefe0d0643b5a923",
+    "passwordHash": "884fd3f76fea3e34c01c283327d7352c07086a34a2e1d411c3f4539880c566c47705dcdc73cc682725cac9980200073286cb95a6edb4fbb4531f4dd248430777",
+    "createdAt": "2026-03-30T12:20:32.508Z",
+    "updatedAt": "2026-03-30T12:20:32.508Z"
+  }
+]

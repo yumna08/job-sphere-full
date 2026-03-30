@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo } from "react";
 import { useParams, Link } from "react-router-dom";
 import { Navbar } from "../components/Header";
 import {
@@ -14,18 +14,47 @@ import {
   Building2,
 } from "lucide-react";
 import useJobStore from "../store/useJobStore";
-import { motion } from "framer-motion";
+import { motion as Motion } from "framer-motion";
 
 
 const JobDetailsPage = () => {
   const { id } = useParams();
-  const { jobs, savedJobs, toggleSaveJob } = useJobStore();
+  const { jobs, savedJobs, toggleSaveJob, fetchJobs, loading, error } = useJobStore();
 
   const job = useMemo(() => jobs.find((j) => j.id === parseInt(id)), [jobs, id]);
   const isSaved = useMemo(
     () => savedJobs.some((j) => j.id === job?.id),
     [savedJobs, job]
   );
+
+  useEffect(() => {
+    if (jobs.length === 0) fetchJobs();
+  }, [jobs.length, fetchJobs]);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-50 font-inter">
+        <div className="text-slate-600 font-bold">Loading job...</div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-50 font-inter p-6">
+        <div className="text-center">
+          <h2 className="text-2xl font-bold text-slate-800 mb-3">Something went wrong</h2>
+          <p className="text-red-500 font-medium">{error}</p>
+          <Link
+            to="/"
+            className="inline-flex items-center justify-center mt-6 px-6 py-3 bg-[#0034D1] text-white rounded-xl font-bold"
+          >
+            Back to Listings
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   if (!job) {
     return (
@@ -39,6 +68,101 @@ const JobDetailsPage = () => {
       </div>
     );
   }
+
+  const renderJobDescription = (description) => {
+    const text = String(description || '').trim();
+    if (!text) return null;
+
+    const blocks = text
+      .split(/\n{2,}/)
+      .map((b) => b.trim())
+      .filter(Boolean);
+
+    const bulletRe = /^[-*•]\s+/;
+
+    return blocks.map((block, idx) => {
+      const lines = block
+        .split('\n')
+        .map((l) => l.trim())
+        .filter(Boolean);
+
+      const bulletLines = lines.filter((l) => bulletRe.test(l));
+      const nonBulletLines = lines.filter((l) => !bulletRe.test(l));
+
+      const isBulletsOnly = lines.length > 0 && lines.every((l) => bulletRe.test(l));
+      const headingThenBullets =
+        nonBulletLines.length === 1 &&
+        bulletLines.length > 0 &&
+        nonBulletLines[0].length <= 40 &&
+        !/[.!?]/.test(nonBulletLines[0]) &&
+        !nonBulletLines[0].includes(':');
+
+      if (isBulletsOnly) {
+        return (
+          <ul
+            key={idx}
+            className="list-disc pl-5 space-y-2 text-slate-600 font-medium"
+          >
+            {lines.map((l, i) => (
+              <li
+                key={i}
+                className="leading-relaxed"
+              >
+                {l.replace(bulletRe, '')}
+              </li>
+            ))}
+          </ul>
+        );
+      }
+
+      if (headingThenBullets) {
+        const heading = nonBulletLines[0];
+        return (
+          <>
+            <h3 className="text-sm font-extrabold text-slate-800 mt-6 mb-2">{heading}</h3>
+            <ul
+              key={idx}
+              className="list-disc pl-5 space-y-2 text-slate-600 font-medium"
+            >
+              {lines
+                .filter((l) => bulletRe.test(l))
+                .map((l, i) => (
+                  <li key={i} className="leading-relaxed">
+                    {l.replace(bulletRe, '')}
+                  </li>
+                ))}
+            </ul>
+          </>
+        );
+      }
+
+      const maybeHeading =
+        lines.length === 1 &&
+        lines[0].length <= 40 &&
+        !/[.!?]/.test(lines[0]) &&
+        !lines[0].includes(':');
+
+      if (maybeHeading) {
+        return (
+          <h3
+            key={idx}
+            className="text-sm font-extrabold text-slate-800 mt-6 mb-2"
+          >
+            {lines[0]}
+          </h3>
+        );
+      }
+
+      return (
+        <p
+          key={idx}
+          className="text-slate-600 font-medium leading-relaxed whitespace-pre-line"
+        >
+          {block}
+        </p>
+      );
+    });
+  };
 
   return (
     <div className="min-h-screen bg-slate-50 pb-20 font-inter">
@@ -54,7 +178,7 @@ const JobDetailsPage = () => {
           Back to Listings
         </Link>
 
-        <motion.div
+        <Motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           className="bg-white rounded-[32px] p-8 md:p-12 shadow-xl shadow-slate-200/50 border border-slate-100 mb-8 relative overflow-hidden"
@@ -119,7 +243,7 @@ const JobDetailsPage = () => {
               </button>
             </div>
           </div>
-        </motion.div>
+        </Motion.div>
 
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
@@ -133,11 +257,10 @@ const JobDetailsPage = () => {
                 Job Description
               </h2>
 
-              <p className="text-slate-600 font-medium">
-                We are looking for a passionate {job.title} to join our growing
-                team. You will work closely with designers and engineers to build
-                innovative products used by millions of people.
-              </p>
+              {renderJobDescription(
+                job.description ||
+                  `Job Overview\nWe are looking for a passionate ${job.title} to join our growing team. You will work closely with designers and engineers to build innovative products used by millions of people.`
+              )}
             </section>
 
             <section className="bg-white rounded-[32px] p-8 md:p-10 shadow-sm border border-slate-100">
